@@ -1,0 +1,94 @@
+﻿#not such a fan of this one, seems like its gonna take around 50 lines
+#this is gonna be frankenstiened from a youtube video where he makes a hello world gui, so im gonna start with that then gut it appropriately
+Add-Type -AssemblyName System.Windows.Forms
+#this brings in forms
+$FormObject = [System.Windows.Forms.Form]
+#This brings in the lable where i can add text
+$LableObject = [System.Windows.Forms.Label]
+#This is the window part, we are diviating from the video here
+$daWindow=New-Object $FormObject
+#Size of the box
+$daWindow.ClientSize='1500,900'
+# this goes on the tab
+$daWindow.Text='Performance Monitor'
+#This is the color and because im not a jerk i wont make it a neon pink
+$daWindow.BackColor="#ffffff"
+
+#So this whole section actually is just my header line
+$windowHeader=New-Object $LableObject
+$windowHeader.Text='Performance Monitor'
+$windowHeader.Autosize= $true
+$windowHeader.Font='Verdana,20,style=Bold'
+$windowHeader.Location=New-Object System.Drawing.Point(20,5)
+
+#This will be CPU
+$lblCPU=New-Object $LableObject
+$lblCPU.Text='Central Proccessing Unit Usage'
+$lblCPU.Autosize= $true
+$lblCPU.Font='Verdana,14'
+$lblCPU.Location=New-Object System.Drawing.Point(20,100)
+#This should be where it shows the thing
+$lblCPU_Out = New-Object System.Windows.Forms.Label
+$lblCPU_Out.AutoSize = $true
+$lblCPU_Out.Font = 'Verdana,14'
+$lblCPU_Out.Location = New-Object System.Drawing.Point(650,100)
+
+
+#This will be RAM
+$lblRAM=New-Object $LableObject
+$lblRAM.Text='Random Access Memory Usage'
+$lblRAM.Autosize= $true
+$lblRAM.Font='Verdana,14'
+$lblRAM.Location=New-Object System.Drawing.Point(20,150)
+#This should be where RAM is shown
+$lblRAM_Out = New-Object System.Windows.Forms.Label
+$lblRAM_Out.AutoSize = $true
+$lblRAM_Out.Font = 'Verdana,14'
+$lblRAM_Out.Location = New-Object System.Drawing.Point(650,150)
+
+#This will be disk space
+$lblSTRG=New-Object $LableObject
+$lblSTRG.Text='System Storage Used'
+$lblSTRG.Autosize= $true
+$lblSTRG.Font='Verdana,14'
+$lblSTRG.Location=New-Object System.Drawing.Point(20,200)
+#This should be disk space
+$lblSTRG_Out = New-Object System.Windows.Forms.Label
+$lblSTRG_Out.AutoSize = $true
+$lblSTRG_Out.Font = 'Verdana,14'
+$lblSTRG_Out.Location = New-Object System.Drawing.Point(650,200)
+
+#Network Activity
+$lblNET=New-Object $LableObject
+$lblNET.Text='Network Activity'
+$lblNET.Autosize= $true
+$lblNET.Font='Verdana,14'
+$lblNET.Location=New-Object System.Drawing.Point(20,250)
+#SHould be the network activity
+$lblNET_Out = New-Object System.Windows.Forms.Label
+$lblNET_Out.AutoSize = $true
+$lblNET_Out.Font = 'Verdana,14'
+$lblNET_Out.Location = New-Object System.Drawing.Point(600,250)
+$lblNET_In = New-Object System.Windows.Forms.Label
+$lblNET_In.AutoSize = $true
+$lblNET_In.Font = 'Verdana,14'
+$lblNET_In.Location = New-Object System.Drawing.Point(600,300)
+
+#Timer
+$timer = New-Object System.Windows.Forms.Timer
+$timer.Interval = 1000
+$timer.Add_Tick({
+$lblCPU_Out.Text = "CPU: " + (Get-Counter '\Processor(_Total)\% Processor Time').CounterSamples.CookedValue + " %"
+$lblRAM_Out.Text = "RAM: " + (Get-Counter '\Memory\% Committed Bytes In Use').CounterSamples.CookedValue + " %"
+$lblSTRG_Out.Text = "Disk: " + ((Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'").Size - (Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'").FreeSpace) / (Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'").Size * 100 + " %"
+$lblNET_Out.Text = "Network Out: " + ((Get-Counter '\Network Interface(*)\Bytes Sent/sec').CounterSamples | Measure-Object CookedValue -Sum).Sum / 1KB + " KB/s"
+$lblNET_In.Text = "Network In: " + ((Get-Counter '\Network Interface(*)\Bytes Received/sec').CounterSamples | Measure-Object CookedValue -Sum).Sum / 1KB + " KB/s"
+})
+$timer.Start()
+
+#Now we put things in places
+$daWindow.Controls.AddRange(@($windowHeader,$lblCPU,$lblRAM,$lblSTRG,$lblNET))
+$daWindow.Controls.AddRange(@($lblCPU_Out,$lblRAM_Out,$lblSTRG_Out,$lblNET_Out,$lblNET_In))
+
+$daWindow.ShowDialog()
+$daWindow.Dispose()
